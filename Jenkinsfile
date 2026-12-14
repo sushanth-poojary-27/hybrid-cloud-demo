@@ -49,16 +49,17 @@ pipeline {
             }
         }
 
-        stage('5. Deploy to Public Cloud (AWS EC2 k3s)') {
+       stage('5. Deploy to Public Cloud (AWS EC2 k3s)') {
             steps {
                 echo "Deploying to AWS EC2 Kubernetes cluster (${EC2_HOST})..."
                 sshagent(credentials: ['aws-ec2-key']) {
                     sh """
                         sed -i 's|BUILD_ID_PLACEHOLDER|${env.BUILD_NUMBER}|g' k8s-deployment.yaml
-                        scp -o StrictHostKeyChecking=no k8s-deployment.yaml ubuntu@${EC2_HOST}:/home/ubuntu/k8s-deployment.yaml
-                        ssh -o StrictHostKeyChecking=no ubuntu@${EC2_HOST} 'sudo kubectl apply -f /home/ubuntu/k8s-deployment.yaml && sudo kubectl rollout restart deployment/hybrid-cloud-app'
+                        cat k8s-deployment.yaml | ssh -o StrictHostKeyChecking=no -o ServerAliveInterval=15 ubuntu@${EC2_HOST} 'cat > /home/ubuntu/k8s-deployment.yaml && sudo kubectl apply -f /home/ubuntu/k8s-deployment.yaml && sudo kubectl rollout restart deployment/hybrid-cloud-app'
                     """
                 }
+            }
+        }
             }
         }
     }
