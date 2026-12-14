@@ -11,7 +11,7 @@ pipeline {
         stage('1. Checkout Code') {
             steps {
                 echo "Pulling latest code from GitHub (Jenkins Build #${env.BUILD_NUMBER})..."
-                checkout scm
+                git branch: 'main', url: 'https://github.com/sushanth-poojary-27/hybrid-cloud-demo.git'
             }
         }
 
@@ -49,7 +49,7 @@ pipeline {
             }
         }
 
-       stage('5. Deploy to Public Cloud (AWS EC2 k3s)') {
+        stage('5. Deploy to Public Cloud (AWS EC2 k3s)') {
             steps {
                 echo "Deploying to AWS EC2 Kubernetes cluster (${EC2_HOST})..."
                 sshagent(credentials: ['aws-ec2-key']) {
@@ -58,8 +58,6 @@ pipeline {
                         cat k8s-deployment.yaml | ssh -o StrictHostKeyChecking=no -o ServerAliveInterval=15 ubuntu@${EC2_HOST} 'cat > /home/ubuntu/k8s-deployment.yaml && sudo kubectl apply -f /home/ubuntu/k8s-deployment.yaml && sudo kubectl rollout restart deployment/hybrid-cloud-app'
                     """
                 }
-            }
-        }
             }
         }
     }
