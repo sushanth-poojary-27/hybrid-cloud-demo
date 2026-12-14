@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hybrid-cloud-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hybrid-cloud-app
+  template:
+    metadata:
+      labels:
+        app: hybrid-cloud-app
+    spec:
+      containers:
+        - name: hybrid-cloud-container
+          image: sushanth127/hybrid-cloud-app:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DEPLOY_ENV
+              value: "Public Cloud (AWS EC2 + k3s)"
+            - name: BUILD_NUMBER
+              value: "BUILD_ID_PLACEHOLDER"
+            - name: LAMBDA_URL
+              value: "https://2ct4vms4pnl6gyprmnfetibucm0revkg.lambda-url.ap-south-1.on.aws"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hybrid-cloud-service
+spec:
+  type: NodePort
+  selector:
+    app: hybrid-cloud-app
+  ports:
+    - port: 80
+      targetPort: 8000
+      nodePort: 30080
